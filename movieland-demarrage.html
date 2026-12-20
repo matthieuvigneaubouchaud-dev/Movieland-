@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieLand – Films et séries</title>
+  <style>
+    :root { color-scheme: dark; --bg:#090d1b; --panel:#151c32; --accent:#8b5cf6; --text:#f7f7fb; --muted:#aab2c8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial, sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:22px clamp(16px,5vw,56px); background:linear-gradient(110deg,#17113a,#102b4c); }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .logo { font-size:clamp(25px,5vw,38px); font-weight:900; letter-spacing:.5px; }
+    .logo span { color:#b79aff; }
+    .tagline { color:#d5d9e8; margin:7px 0 0; }
+    main { padding:24px clamp(16px,5vw,56px) 48px; max-width:1400px; margin:auto; }
+    .tools { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 24px; }
+    input, select { background:#151c32; border:1px solid #39425e; color:white; border-radius:10px; padding:12px 14px; font-size:16px; }
+    input { flex:1; min-width:190px; }
+    h1 { font-size:clamp(25px,4vw,36px); margin:18px 0 8px; }
+    .intro { color:var(--muted); margin:0 0 18px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:17px; }
+    .card { background:var(--panel); border:1px solid #27304a; border-radius:14px; overflow:hidden; cursor:pointer; transition:transform .18s,border-color .18s; text-align:left; color:inherit; padding:0; }
+    .card:hover, .card:focus-visible { transform:translateY(-3px); border-color:#a78bfa; outline:none; }
+    .poster { aspect-ratio:2/3; display:flex; align-items:center; justify-content:center; padding:12px; text-align:center; font-weight:800; font-size:20px; background:linear-gradient(145deg,#312e81,#0f766e); }
+    .poster.p2 { background:linear-gradient(145deg,#7c2d12,#312e81); }
+    .poster.p3 { background:linear-gradient(145deg,#164e63,#6b21a8); }
+    .poster.p4 { background:linear-gradient(145deg,#831843,#1e3a8a); }
+    .details { padding:11px; }
+    .details strong { display:block; line-height:1.25; }
+    .details small { display:block; color:var(--muted); margin-top:5px; }
+    .playhint { color:#c4b5fd; font-size:12px; margin-top:9px; }
+    .empty { color:var(--muted); padding:22px 0; }
+    dialog { width:min(900px,94vw); border:1px solid #39425e; border-radius:16px; background:#10172a; color:white; padding:18px; }
+    dialog::backdrop { background:#000c; }
+    .modalhead { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+    .close { background:#303a56; color:white; border:0; border-radius:8px; padding:9px 13px; font-size:16px; cursor:pointer; }
+    video { width:100%; max-height:65vh; margin-top:14px; background:#000; border-radius:10px; }
+    .note { color:var(--muted); font-size:13px; line-height:1.5; }
+    footer { border-top:1px solid #26304a; padding:20px; text-align:center; color:var(--muted); font-size:13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div>
+        <div class="logo">Movie<span>Land</span> 🎬</div>
+        <p class="tagline">Ton univers de films et de séries.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h1>À découvrir</h1>
+    <p class="intro">Choisis un programme pour ouvrir sa fiche et lancer une vidéo autorisée.</p>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Rechercher un film ou une série…" aria-label="Rechercher">
+      <select id="category" aria-label="Filtrer par catégorie">
+        <option value="Tous">Toutes les catégories</option>
+        <option value="Film">Films</option>
+        <option value="Série">Séries</option>
+      </select>
+    </div>
+    <section id="catalogue" class="grid" aria-live="polite"></section>
+    <p class="note">Les titres et affiches ci-dessous sont des exemples à remplacer. Pour chaque programme, ajoute uniquement une vidéo que tu as créée, que tu possèdes ou dont tu as l'autorisation de diffuser.</p>
+  </main>
+
+  <dialog id="player">
+    <div class="modalhead">
+      <div>
+        <h2 id="videoTitle" style="margin:0">Titre</h2>
+        <p id="videoInfo" class="note"></p>
+      </div>
+      <button class="close" id="close" type="button">Fermer ✕</button>
+    </div>
+    <video id="video" controls playsinline>
+      Ton navigateur ne prend pas en charge la vidéo.
+    </video>
+    <p class="note">Remplace l'adresse de démonstration par l'adresse d'une vidéo que tu es autorisé à diffuser.</p>
+  </dialog>
+
+  <footer>MovieLand · Projet de démonstration</footer>
+
+  <script>
+    // Remplace les titres et videoUrl par tes propres contenus autorisés.
+    const programmes = [
+      { title: "Aventure magique", type: "Film", year: "2025", description: "Un exemple de fiche de film.", poster: "p1", videoUrl: "" },
+      { title: "Les héros du campus", type: "Série", year: "2026", description: "Un exemple de fiche de série.", poster: "p2", videoUrl: "" },
+      { title: "Mission secrète", type: "Film", year: "2024", description: "Un exemple de fiche de film.", poster: "p3", videoUrl: "" },
+      { title: "Le monde fantastique", type: "Série", year: "2025", description: "Un exemple de fiche de série.", poster: "p4", videoUrl: "" }
+    ];
+
+    const catalogue = document.getElementById("catalogue");
+    const search = document.getElementById("search");
+    const category = document.getElementById("category");
+    const player = document.getElementById("player");
+    const video = document.getElementById("video");
+
+    function render() {
+      const term = search.value.trim().toLocaleLowerCase("fr");
+      const type = category.value;
+      const filtered = programmes.filter(p =>
+        p.title.toLocaleLowerCase("fr").includes(term) &&
+        (type === "Tous" || p.type === type)
+      );
+      catalogue.innerHTML = "";
+      if (!filtered.length) {
+        catalogue.innerHTML = '<p class="empty">Aucun résultat. Essaie un autre mot.</p>';
+        return;
+      }
+      filtered.forEach(p => {
+        const card = document.createElement("button");
+        card.className = "card";
+        card.type = "button";
+        const poster = document.createElement("div");
+        poster.className = "poster " + p.poster;
+        poster.textContent = p.title;
+        const details = document.createElement("div");
+        details.className = "details";
+        const title = document.createElement("strong");
+        title.textContent = p.title;
+        const meta = document.createElement("small");
+        meta.textContent = p.type + " · " + p.year;
+        const hint = document.createElement("div");
+        hint.className = "playhint";
+        hint.textContent = "▶ Ouvrir la fiche";
+        details.append(title, meta, hint);
+        card.append(poster, details);
+        card.addEventListener("click", () => openProgram(p));
+        catalogue.append(card);
+      });
+    }
+
+    function openProgram(p) {
+      document.getElementById("videoTitle").textContent = p.title;
+      document.getElementById("videoInfo").textContent = p.type + " · " + p.year + " — " + p.description;
+      video.pause();
+      video.removeAttribute("src");
+      if (p.videoUrl) {
+        video.src = p.videoUrl;
+        video.load();
+      } else {
+        video.removeAttribute("src");
+        video.load();
+        alert("Cette fiche est prête, mais aucune vidéo n'a encore été ajoutée. Ajoute une adresse de vidéo autorisée dans le tableau « programmes » du code.");
+      }
+      player.showModal();
+    }
+
+    document.getElementById("close").addEventListener("click", () => {
+      video.pause();
+      player.close();
+    });
+    player.addEventListener("close", () => { video.pause(); video.removeAttribute("src"); });
+    search.addEventListener("input", render);
+    category.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>
